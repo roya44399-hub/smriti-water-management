@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123d30"><link rel="manifest" href="manifest.json">
+<title>SMRITI Water Management</title>
+<style>
+:root{--g:#123d30;--mint:#e8f3ed;--bg:#f4f7f5;--ink:#18231e;--muted:#64736b;--line:#dce5df;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--g);color:white;padding:17px 16px;position:sticky;top:0;z-index:5}header h1{font-size:20px;margin:0}header small{opacity:.82}
+main{max-width:900px;margin:auto;padding:12px 13px 85px}
+nav{display:flex;gap:7px;overflow:auto;padding:9px 0;position:sticky;top:64px;background:var(--bg);z-index:4}
+nav button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:20px;padding:9px 13px;color:var(--ink)}
+nav button.active{background:var(--g);color:white;border-color:var(--g)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:13px;margin-bottom:11px}
+.metric small{color:var(--muted)}.metric strong{display:block;font-size:25px;margin-top:4px}
+h2{font-size:18px;margin:6px 0 12px}h3{font-size:15px;margin:4px 0 9px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd7cf;border-radius:9px;background:white;font:inherit;color:var(--ink)}
+textarea{min-height:60px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button.primary{background:var(--g);color:white;border:0;border-radius:9px;padding:12px 15px;font-weight:650}
+button.secondary{background:var(--mint);color:var(--g);border:1px solid #c9dfd1;border-radius:9px;padding:9px 11px}
+button.danger{background:#fff1f0;color:var(--red);border:1px solid #f3c5c1;border-radius:9px;padding:8px 10px}
+button:disabled{opacity:.5}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600}
+.tablewrap{overflow:auto}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}.tag{display:inline-block;background:var(--mint);color:var(--g);padding:3px 7px;border-radius:20px;font-size:12px}
+.notice{background:#fff8e6;border:1px solid #f1dfaa;padding:10px;border-radius:9px;font-size:13px;margin-bottom:12px}
+.empty{padding:18px;text-align:center;color:var(--muted)}.section{display:none}.section.active{display:block}
+@media(min-width:650px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style></head>
+<body>
+<header><h1>SMRITI WATER MANAGEMENT</h1><small>JLTC ENTERPRISE · 20 L JAR RECORD</small></header>
+<main>
+<nav id="tabs">
+<button class="active" data-tab="home">Dashboard</button><button data-tab="filling">Filling</button><button data-tab="sale">Sale</button><button data-tab="rent">Jar Rent</button><button data-tab="expense">Expenses</button><button data-tab="staff">Staff</button><button data-tab="reports">Reports</button>
+</nav>
+<section id="home" class="section active">
+<div class="notice">पहली बार इस्तेमाल करने से पहले Staff में कर्मचारियों के नाम जोड़ें। यह शुरुआती संस्करण इसी मोबाइल/ब्राउज़र में डेटा सेव करता है।</div>
+<h2>आज का हिसाब <span class="tag" id="todayLabel"></span></h2>
+<div class="cards">
+<div class="card metric"><small>आज Filling</small><strong id="mFill">0</strong><small>जार</small></div>
+<div class="card metric"><small>आज Sale</small><strong id="mSale">0</strong><small>जार</small></div>
+<div class="card metric"><small>Filled Stock</small><strong id="mStock">0</strong><small>जार</small></div>
+<div class="card metric"><small>Rent पर बाहर</small><strong id="mRent">0</strong><small>जार</small></div>
+<div class="card metric"><small>खाली जार (कुल)</small><strong id="mEmpty">0</strong><small>जार</small></div>
+<div class="card metric"><small>आज Expense</small><strong id="mExpense">₹0</strong><small>रुपये</small></div>
+</div>
+<div class="panel"><h3>Stock समझें</h3><p class="muted">भरे जार = कुल Filling − कुल Sale − अभी किराये पर दिए गए भरे जार (यदि Rent entry में भरा जार चुना गया हो)। शुरुआती खाली/भरे जार की संख्या Reports में सेट करें।</p><div class="actions"><button class="secondary" onclick="showTab('reports')">Opening Stock सेट करें</button></div></div>
+<div class="panel"><h3>हाल की Entries</h3><div id="recent" class="muted">अभी कोई रिकॉर्ड नहीं।</div></div>
+</section>
+
+<section id="filling" class="section"><div class="panel"><h2>Daily Filling Entry</h2>
+<form id="fillForm"><div class="grid2"><div><label>Date</label><input name="date" type="date" required></div><div><label>कितने जार भरे?</label><input name="qty" type="number" min="1" required></div></div>
+<label>किस Staff ने Filling किया?</label><select name="staff" id="fillStaff" required></select>
+<label>नोट (वैकल्पिक)</label><input name="note" placeholder="जैसे Morning shift">
+<button class="primary" style="width:100%;margin-top:13px">Filling Save करें</button></form></div><div class="panel"><h3>Filling Records</h3><div id="fillList"></div></div></section>
+
+<section id="sale" class="section"><div class="panel"><h2>Jar Sale Entry</h2>
+<form id="saleForm"><div class="grid2"><div><label>Date</label><input name="date" type="date" required></div><div><label>जार की संख्या</label><input name="qty" type="number" min="1" required></div></div>
+<label>Customer / दुकान का नाम</label><input name="customer" required placeholder="ग्राहक का नाम">
+<div class="grid2"><div><label>Mobile</label><input name="mobile" inputmode="tel"></div><div><label>Rate (₹ प्रति जार)</label><input name="rate" type="number" min="0" step="0.01" value="30" required></div></div>
+<label>Payment Status</label><select name="payment"><option>Paid</option><option>Pending</option><option>Part Paid</option></select>
+<label>नोट</label><input name="note" placeholder="वैकल्पिक">
+<button class="primary" style="width:100%;margin-top:13px">Sale Save करें</button></form></div><div class="panel"><h3>Sale Records</h3><div id="saleList"></div></div></section>
+
+<section id="rent" class="section"><div class="panel"><h2>Jar Rent / Return</h2>
+<form id="rentForm"><div class="grid2"><div><label>Date</label><input name="date" type="date" required></div><div><label>Entry Type</label><select name="type"><option value="out">जार किराये पर दिया</option><option value="in">जार वापस आया</option></select></div></div>
+<label>किसको दिया / किससे वापस आया?</label><input name="person" required placeholder="नाम / दुकान">
+<div class="grid2"><div><label>जार की संख्या</label><input name="qty" type="number" min="1" required></div><div><label>जार की स्थिति</label><select name="condition"><option>खाली जार</option><option>भरा हुआ जार</option></select></div></div>
+<label>Mobile / नोट</label><input name="note" placeholder="वैकल्पिक">
+<button class="primary" style="width:100%;margin-top:13px">Rent Entry Save करें</button></form></div><div class="panel"><h3>Rent Records</h3><div id="rentList"></div><p class="muted">Rent पर दिए गए जार की गिनती Return entry से कम होती है।</p></div></section>
+
+<section id="expense" class="section"><div class="panel"><h2>Expense Entry</h2>
+<form id="expenseForm"><div class="grid2"><div><label>Date</label><input name="date" type="date" required></div><div><label>Amount (₹)</label><input name="amount" type="number" min="0.01" step="0.01" required></div></div>
+<label>Expense Category</label><select name="category"><option>Factory Rent</option><option>Electricity</option><option>Diesel</option><option>Staff Salary</option><option>Repair / Maintenance</option><option>Transport</option><option>Other</option></select>
+<label>किस बात का खर्च?</label><input name="note" placeholder="विवरण">
+<button class="primary" style="width:100%;margin-top:13px">Expense Save करें</button></form></div><div class="panel"><h3>Expense Records</h3><div id="expenseList"></div></div></section>
+
+<section id="staff" class="section"><div class="panel"><h2>Staff Management</h2><form id="staffForm"><label>कर्मचारी का नाम</label><input name="name" required placeholder="पूरा नाम"><div class="grid2"><div><label>Mobile</label><input name="mobile" inputmode="tel"></div><div><label>काम / पद</label><input name="role" placeholder="Filling staff"></div></div><button class="primary" style="width:100%;margin-top:13px">Staff जोड़ें</button></form></div><div class="panel"><h3>Staff List</h3><div id="staffList"></div></div></section>
+
+<section id="reports" class="section"><div class="panel"><h2>Reports & Opening Stock</h2>
+<label>रिपोर्ट की तारीख</label><input type="date" id="reportDate">
+<div class="actions"><button class="secondary" onclick="renderReport()">रिपोर्ट देखें</button><button class="secondary" onclick="exportCSV()">CSV डाउनलोड</button><button class="secondary" onclick="window.print()">Print / PDF</button></div><div id="reportOutput" style="margin-top:12px"></div></div>
+<div class="panel"><h3>Opening Stock (पहली बार का स्टॉक)</h3><form id="openingForm"><div class="grid2"><div><label>शुरुआती भरे जार</label><input name="filled" type="number" min="0" required></div><div><label>शुरुआती खाली जार</label><input name="empty" type="number" min="0" required></div></div><button class="primary" style="width:100%;margin-top:12px">Opening Stock Save करें</button></form><p class="muted" id="openingInfo"></p></div>
+<div class="panel"><h3>Data Backup</h3><p class="muted">फोन बदलने या डेटा सुरक्षित रखने के लिए Backup डाउनलोड करें।</p><div class="actions"><button class="secondary" onclick="backup()">Backup डाउनलोड</button><label class="secondary" style="margin:0;cursor:pointer">Backup Restore <input type="file" id="restoreFile" accept="application/json" style="display:none"></label><button class="danger" onclick="clearAll()">सारा डेटा मिटाएँ</button></div></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s), today=()=>new Date().toISOString().slice(0,10);
+let db=JSON.parse(localStorage.getItem('smritiDB')||'null')||{fills:[],sales:[],rents:[],expenses:[],staff:[],opening:{filled:0,empty:0}};
+function save(){localStorage.setItem('smritiDB',JSON.stringify(db));renderAll()}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function formObj(f){return Object.fromEntries(new FormData(f).entries())}
+function setDates(){document.querySelectorAll('input[type=date]').forEach(x=>{if(!x.value)x.value=today()})}
+function showTab(t){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===t));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function staffOptions(){let s=$('#fillStaff');s.innerHTML='<option value="">कर्मचारी चुनें</option>'+db.staff.map(x=>`<option>${esc(x.name)}</option>`).join('')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function table(items,cols,type){if(!items.length)return '<div class="empty">अभी कोई रिकॉर्ड नहीं।</div>';return '<div class="tablewrap"><table><thead><tr>'+cols.map(c=>'<th>'+c[1]+'</th>').join('')+'<th>Action</th></tr></thead><tbody>'+items.slice().reverse().map(x=>'<tr>'+cols.map(c=>'<td>'+esc(c[2](x))+'</td>').join('')+'<td><button class="danger" onclick="delEntry(\\''+type+'\\',\\''+x.id+'\\')">Delete</button></td></tr>').join('')+'</tbody></table></div>'}
+function delEntry(type,key){if(confirm('यह रिकॉर्ड Delete करें?')){db[type]=db[type].filter(x=>x.id!==key);save()}}
+function sum(arr,fn){return arr.reduce((a,x)=>a+fn(x),0)}
+function rentOutstanding(cond){return sum(db.rents.filter(x=>x.condition===cond),x=>x.type==='out'?+x.qty:-(+x.qty))}
+function filledStock(){return +db.opening.filled+sum(db.fills,x=>+x.qty)-sum(db.sales,x=>+x.qty)-rentOutstanding('भरा हुआ जार')}
+function emptyStock(){return +db.opening.empty-rentOutstanding('खाली जार')+sum(db.sales,x=>+x.qty)}
+function renderAll(){
+ let d=today(),fills=db.fills.filter(x=>x.date===d),sales=db.sales.filter(x=>x.date===d),ex=db.expenses.filter(x=>x.date===d);
+ $('#todayLabel').textContent=d;$('#mFill').textContent=sum(fills,x=>+x.qty);$('#mSale').textContent=sum(sales,x=>+x.qty);$('#mStock').textContent=filledStock();$('#mRent').textContent=Math.max(0,rentOutstanding('खाली जार')+rentOutstanding('भरा हुआ जार'));$('#mEmpty').textContent=emptyStock();$('#mExpense').textContent=money(sum(ex,x=>+x.amount));
+ staffOptions();
+ $('#fillList').innerHTML=table(db.fills,[['date','Date',x=>x.date],['staff','Staff',x=>x.staff],['qty','जार',x=>x.qty],['note','Note',x=>x.note]],'fills');
+ $('#saleList').innerHTML=table(db.sales,[['date','Date',x=>x.date],['customer','Customer',x=>x.customer],['qty','जार',x=>x.qty],['amount','Amount',x=>money(x.qty*x.rate)],['payment','Payment',x=>x.payment]],'sales');
+ $('#rentList').innerHTML=table(db.rents,[['date','Date',x=>x.date],['type','Entry',x=>x.type==='out'?'दिया':'वापस'],['person','नाम',x=>x.person],['qty','जार',x=>x.qty],['condition','स्थिति',x=>x.condition]],'rents');
+ $('#expenseList').innerHTML=table(db.expenses,[['date','Date',x=>x.date],['category','Category',x=>x.category],['amount','Amount',x=>money(x.amount)],['note','Note',x=>x.note]],'expenses');
+ $('#staffList').innerHTML=table(db.staff,[['name','Name',x=>x.name],['mobile','Mobile',x=>x.mobile],['role','काम',x=>x.role]],'staff');
+ $('#recent').innerHTML=[...db.fills.map(x=>({date:x.date,label:'Filling · '+x.staff+' · '+x.qty+' जार'})),...db.sales.map(x=>({date:x.date,label:'Sale · '+x.customer+' · '+x.qty+' जार'})),...db.expenses.map(x=>({date:x.date,label:'Expense · '+x.category+' · '+money(x.amount)}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(x=>`<p>${esc(x.date)} — ${esc(x.label)}</p>`).join('')||'अभी कोई रिकॉर्ड नहीं।';
+ $('#openingInfo').textContent=`Saved opening stock: ${db.opening.filled} भरे, ${db.opening.empty} खाली जार`;
+}
+$('#fillForm').onsubmit=e=>{e.preventDefault();let x=formObj(e.target);x.id=id();if(!x.staff){alert('पहले Staff जोड़ें और चुनें।');return}db.fills.push(x);e.target.reset();setDates();save();alert('Filling entry saved')};
+$('#saleForm').onsubmit=e=>{e.preventDefault();let x=formObj(e.target);if(+x.qty>filledStock()){if(!confirm('Sale quantity उपलब्ध filled stock से अधिक है। फिर भी save करें?'))return}x.id=id();db.sales.push(x);e.target.reset();setDates();e.target.rate.value=30;save();alert('Sale entry saved')};
+$('#rentForm').onsubmit=e=>{e.preventDefault();let x=formObj(e.target);if(x.type==='out'){let available=x.condition==='खाली जार'?emptyStock():filledStock();if(+x.qty>available&&!confirm('इतने जार stock में उपलब्ध नहीं दिख रहे। फिर भी entry save करें?'))return}else{let outstanding=rentOutstanding(x.condition);if(+x.qty>outstanding&&!confirm('वापसी की संख्या rent पर दिए जार से अधिक है। फिर भी save करें?'))return}x.id=id();db.rents.push(x);e.target.reset();setDates();save();alert('Rent entry saved')};
+$('#expenseForm').onsubmit=e=>{e.preventDefault();let x=formObj(e.target);x.id=id();db.expenses.push(x);e.target.reset();setDates();save();alert('Expense saved')};
+$('#staffForm').onsubmit=e=>{e.preventDefault();let x=formObj(e.target);x.id=id();db.staff.push(x);e.target.reset();save();alert('Staff added')};
+$('#openingForm').onsubmit=e=>{e.preventDefault();let x=formObj(e.target);db.opening={filled:+x.filled,empty:+x.empty};save();alert('Opening stock saved')};
+function renderReport(){let d=$('#reportDate').value;let f=db.fills.filter(x=>x.date===d),s=db.sales.filter(x=>x.date===d),r=db.rents.filter(x=>x.date===d),ex=db.expenses.filter(x=>x.date===d);$('#reportOutput').innerHTML=`<h3>${d} की रिपोर्ट</h3><p>Filling: <b>${sum(f,x=>+x.qty)} जार</b></p><p>Sale: <b>${sum(s,x=>+x.qty)} जार</b> · Sale amount: <b>${money(sum(s,x=>x.qty*x.rate))}</b></p><p>Rent entries: <b>${r.length}</b> · जार: <b>${sum(r,x=>+x.qty)}</b></p><p>Expenses: <b>${money(sum(ex,x=>+x.amount))}</b></p><p>Filled stock अभी: <b>${filledStock()}</b> · Empty stock अभी: <b>${emptyStock()}</b></p><h3>Staff Filling</h3>${db.staff.map(st=>`<p>${esc(st.name)}: ${sum(f.filter(x=>x.staff===st.name),x=>+x.qty)} जार</p>`).join('')||'Staff add नहीं है।'}`;}
+function exportCSV(){let rows=[['Type','Date','Name/Category','Quantity','Amount','Staff/Note']];db.fills.forEach(x=>rows.push(['Filling',x.date,'',x.qty,'',x.staff+' '+x.note]));db.sales.forEach(x=>rows.push(['Sale',x.date,x.customer,x.qty,x.qty*x.rate,x.payment+' '+x.mobile]));db.rents.forEach(x=>rows.push(['Jar Rent '+x.type,x.date,x.person,x.qty,'',x.condition]));db.expenses.forEach(x=>rows.push(['Expense',x.date,x.category,'',x.amount,x.note]));download('smriti-records.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')}
+function backup(){download('smriti-backup.json',JSON.stringify(db,null,2),'application/json')}
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$('#restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.fills||!x.sales||!x.staff)throw 0;db=x;save();alert('Backup restored')}catch{alert('यह valid backup file नहीं है')}};
+function clearAll(){if(confirm('सारा SMRITI app data हमेशा के लिए मिट जाएगा। जारी रखें?')&&confirm('पक्का?')){localStorage.removeItem('smritiDB');db={fills:[],sales:[],rents:[],expenses:[],staff:[],opening:{filled:0,empty:0}};save()}}
+setDates();$('#reportDate').value=today();renderAll();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
